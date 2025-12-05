@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مهامي | تطبيق المهام اليومية</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Font Awesome للأيقونات -->
+<!-- Font Awesome مع crossorigin و integrity -->
+<link rel="stylesheet" 
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer">
+
+<!-- Supabase مع crossorigin -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"
+        crossorigin="anonymous"></script>    <!-- خط Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- أيقونة التطبيق -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✓</text></svg>">
+</head>
+<body>
+    <!-- التطبيق الرئيسي -->
+    <div class="app-container">
+        
+        <!-- الشريط الجانبي -->
+        <aside class="sidebar">
+            <!-- رأس الشريط الجانبي -->
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-tasks"></i>
+                    <h1>مهامي</h1>
+                </div>
+                <p class="tagline">نظم حياتك بكل سهولة</p>
+            </div>
+
+            <!-- قسم القوائم -->
+            <div class="lists-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-folder"></i> قوائم المهام</h2>
+                    <button id="newListBtn" class="icon-btn" title="إنشاء قائمة جديدة">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+
+                <!-- حاوية القوائم -->
+                <div class="lists-container" id="listsContainer">
+                    <!-- حالة التحميل -->
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>جاري تحميل القوائم...</p>
+                    </div>
+                </div>
+
+                <!-- نموذج إنشاء قائمة جديد -->
+                <div class="new-list-form" id="newListForm">
+                    <input type="text" id="listNameInput" placeholder="اسم القائمة..." maxlength="30">
+                    <div class="form-actions">
+                        <button id="saveListBtn" class="btn btn-primary btn-sm">
+                            <i class="fas fa-check"></i> إضافة
+                        </button>
+                        <button id="cancelListBtn" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الإحصائيات -->
+            <div class="stats-section">
+                <div class="stat-item">
+                    <i class="fas fa-clipboard-list"></i>
+                    <div class="stat-info">
+                        <span class="stat-value" id="totalTasks">0</span>
+                        <span class="stat-label">المهام الكلية</span>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-check-circle"></i>
+                    <div class="stat-info">
+                        <span class="stat-value" id="completedTasks">0</span>
+                        <span class="stat-label">المكتملة</span>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-clock"></i>
+                    <div class="stat-info">
+                        <span class="stat-value" id="pendingTasks">0</span>
+                        <span class="stat-label">قيد الانتظار</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="main-content">
+            <!-- رأس الصفحة الرئيسية -->
+            <header class="main-header">
+                <div class="header-content">
+                    <h2 id="currentListTitle">جميع المهام</h2>
+                    <p id="currentListStats" class="list-stats">0 مهام • 0 مكتملة</p>
+                </div>
+                <button id="newTaskBtn" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> مهمة جديدة
+                </button>
+            </header>
+
+            <!-- قسم المهام -->
+            <div class="tasks-section">
+                <!-- الحالة الفارغة -->
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <h3>لا توجد مهام</h3>
+                    <p id="emptyStateMessage">اختر قائمة أو أنشئ مهمة جديدة لتبدأ</p>
+                    <button id="emptyStateBtn" class="btn btn-secondary">
+                        <i class="fas fa-plus"></i> إنشاء أول مهمة
+                    </button>
+                </div>
+
+                <!-- نموذج إضافة مهمة جديدة -->
+                <div class="new-task-form" id="newTaskForm">
+                    <div class="task-input-container">
+                        <div class="task-checkbox">
+                            <input type="checkbox" id="newTaskCheckbox" disabled>
+                            <label for="newTaskCheckbox"></label>
+                        </div>
+                        <input type="text" id="taskTextInput" placeholder="ماذا تريد أن تفعل؟" maxlength="200">
+                    </div>
+                    <div class="form-actions">
+                        <button id="saveTaskBtn" class="btn btn-primary">
+                            <i class="fas fa-check"></i> إضافة المهمة
+                        </button>
+                        <button id="cancelTaskBtn" class="btn btn-secondary">
+                            إلغاء
+                        </button>
+                    </div>
+                </div>
+
+                <!-- حاوية المهام -->
+                <div class="tasks-container" id="tasksContainer">
+                    <!-- المهام ستحمل هنا -->
+                </div>
+
+                <!-- حالة التحميل -->
+                <div class="loading-state" id="tasksLoading">
+                    <div class="spinner"></div>
+                    <p>جاري تحميل المهام...</p>
+                </div>
+            </div>
+
+            <!-- التذييل -->
+            <footer class="main-footer">
+                <p>صنع بكل <i class="fas fa-heart"></i> باستخدام Supabase</p>
+                <p class="footer-info" id="connectionStatus">
+                    <i class="fas fa-circle connected"></i> متصل بقاعدة البيانات
+                </p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- حاوية الإشعارات -->
+    <div id="notificationContainer"></div>
+
+    <!-- نافذة التأكيد -->
+    <div class="modal" id="confirmationModal">
+        <div class="modal-content">
+            <h3 id="modalTitle">تأكيد الإجراء</h3>
+            <p id="modalMessage">هل أنت متأكد من تنفيذ هذا الإجراء؟</p>
+            <div class="modal-actions">
+                <button id="modalConfirmBtn" class="btn btn-danger">تأكيد</button>
+                <button id="modalCancelBtn" class="btn btn-secondary">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مكتبة Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <!-- كود JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
